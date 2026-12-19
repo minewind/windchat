@@ -5,7 +5,13 @@
   "name": "WindChat Notify",
   "description": "Custom chat notifications for WindChat: words or regex, sounds, highlight colors, Mentions tab and auto replies.",
   "authors": ["dove"],
+  "contact": {
+    "homepage": "https://github.com/minewind/windchat-notify",
+    "sources": "https://github.com/minewind/windchat-notify",
+    "issues": "https://github.com/minewind/windchat-notify/issues"
+  },
   "license": "MIT",
+  "icon": "assets/windchat_notify/icon.png",
   "environment": "client",
   "entrypoints": {
     "windchat": ["com.windfire.notify.NotifyAddon"]
@@ -15,6 +21,6 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*",
-    "windchat": ">=2.0.0-alpha.23"
+    "windchat": ">=2.0.0-rc.1"
   }
 }
