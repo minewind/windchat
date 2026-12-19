@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "windchat_notify",
+  "version": "${version}",
+  "name": "WindChat Notify",
+  "description": "Custom chat notifications for WindChat: words or regex, sounds, highlight colors, Mentions tab and auto replies.",
+  "authors": ["dove"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "windchat": ["com.windfire.notify.NotifyAddon"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "windchat": ">=2.0.0-alpha.23"
+  }
+}

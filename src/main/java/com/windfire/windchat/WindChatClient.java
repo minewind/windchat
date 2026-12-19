@@ -1,81 +1,71 @@
 package com.windfire.windchat;
 
-import com.windfire.windchat.api.WindChatAddonRegistry;
-import com.windfire.windchat.commands.WindChatCommands;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.windfire.windchat.api.WindChat;
+import com.windfire.windchat.config.Patterns;
 import com.windfire.windchat.config.WindChatConfig;
-import com.windfire.windchat.features.ChatMacroManager;
-import com.windfire.windchat.gui.ChatTabsHud;
-import com.windfire.windchat.gui.WindChatConfigScreen;
-import com.windfire.windchat.features.AutoPostManager;
-import com.windfire.windchat.features.DmTabManager;
+import com.windfire.windchat.core.Rules;
+import com.windfire.windchat.core.Tabs;
+import com.windfire.windchat.mc.ChatCapture;
+import com.windfire.windchat.mc.Commands;
+import com.windfire.windchat.mc.Macros;
+import com.windfire.windchat.mc.Nicknames;
+import com.windfire.windchat.ui.ChatBox;
+import com.windfire.windchat.ui.settings.SettingsScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import com.windfire.windchat.features.ChatTabManager;
-import com.windfire.windchat.features.ChatTab;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import org.lwjgl.glfw.GLFW;
-
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.ChatScreen;
 
 public class WindChatClient implements ClientModInitializer {
+    public static WindChatConfig config = new WindChatConfig();
+    public static Patterns patterns = new Patterns();
 
-
-    public static WindChatConfig config;
-
-    private static KeyBinding settingsKey;
+    private static boolean openSettings;
 
     @Override
     public void onInitializeClient() {
+        reload();
 
-        config = WindChatConfig.load();
-
-        settingsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.windchat.settings",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_UNKNOWN,
-                "WindChat"
-        ));
-
-
-
-
-        WindChatAddonRegistry.setLiveNotificationPusher(
-                com.windfire.windchat.features.ChatTabManager::appendLiveNotification);
-        WindChatAddonRegistry.setChatRefresher(
-                com.windfire.windchat.features.ChatTabManager::refreshChatWith);
-        WindChatAddonRegistry.setPingPlayer(
-                com.windfire.windchat.features.ChatNotifyManager::playPingPublic);
-        WindChatAddonRegistry.getInstance().initialize();
-
-        ChatMacroManager.init();
-
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (settingsKey.wasPressed()) {
-                mc.setScreen(WindChatConfigScreen.create(null));
+        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+            if (screen instanceof ChatScreen) {
+                ScreenMouseEvents.beforeMouseRelease(screen).register((s, event) -> ChatBox.mouseReleased());
             }
-            DmTabManager.onTick();
-            AutoPostManager.onTick();
         });
 
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
-                client.execute(() -> {
-                    ChatTabManager.onWorldJoin();
-                    DmTabManager.clearActiveDm();
-                    ChatTabManager.switchTab(ChatTab.MAIN);
-                })
-        );
+        KeyMapping settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.windchat.settings", InputConstants.KEY_RSHIFT, KeyMapping.Category.MULTIPLAYER));
 
-        ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) -> WindChatCommands.register(dispatcher)
-        );
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Macros.tick(mc);
+            ChatCapture.tick(mc);
+            Nicknames.tick(mc);
+            while (settingsKey.consumeClick()) openSettings = true;
+            if (openSettings) {
+                openSettings = false;
+                mc.gui.setScreen(new SettingsScreen(null));
+            }
+        });
 
-        System.out.println("[WindChat] Loaded. Tabs: " + config.tabsEnabled
-                + " | Timestamps: " + config.timestampMode
-                + " | Macros: "     + config.macros.size()
-                + " | Filters: "    + config.regexFilters.size()
-                + " | Addons: "     + WindChatAddonRegistry.getInstance().getAddons().size());
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> Commands.register(dispatcher));
+
+        WindChat.loadAddons();
+    }
+
+    public static void openSettings() {
+        openSettings = true;
+    }
+
+    public static void reload() {
+        config = WindChatConfig.load();
+        patterns = Patterns.load();
+        Rules.configChanged();
+        Nicknames.load();
+        Tabs.openPinnedDms();
+        Tabs.version++;
     }
 }

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "windchat",
+  "version": "${version}",
+  "name": "WindChat",
+  "description": "Tabbed chat for Minewind: tabs, DMs, mentions, event alerts, filters, macros and themes.",
+  "authors": ["dove"],
+  "contact": {
+    "homepage": "https://github.com/minewind/windchat",
+    "sources": "https://github.com/minewind/windchat",
+    "issues": "https://github.com/minewind/windchat/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/windchat/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.windfire.windchat.WindChatClient"],
+    "modmenu": ["com.windfire.windchat.ModMenuIntegration"]
+  },
+  "mixins": ["windchat.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.0", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" },
+  "suggests": { "modmenu": "*" }
+}

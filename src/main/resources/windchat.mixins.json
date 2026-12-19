@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.windfire.windchat.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AwtClipboardMixin",
+    "ChatComponentMixin",
+    "ChatScreenMixin",
+    "CommandSuggestionsMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
