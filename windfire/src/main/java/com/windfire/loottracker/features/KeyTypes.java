@@ -11,13 +11,14 @@ public final class KeyTypes {
     public static final String PARADOX     = "Paradox Midas Key";
     public static final String DIMENSIONAL = "Dimensional Midas Key";
     public static final String INFERNO     = "Inferno Midas Key";
+    public static final String ORIGIN      = "Origin Midas Key";
 
     public static final Set<String> TRACKED = Set.of(
-            CHAOS, JESTER, TEMPEST, PARADOX, DIMENSIONAL, INFERNO
+            CHAOS, JESTER, TEMPEST, PARADOX, DIMENSIONAL, INFERNO, ORIGIN
     );
 
     public static final java.util.List<String> ORDER = java.util.List.of(
-            CHAOS, JESTER, TEMPEST, PARADOX, DIMENSIONAL, INFERNO
+            CHAOS, JESTER, TEMPEST, PARADOX, DIMENSIONAL, INFERNO, ORIGIN
     );
 
     public static final Set<String> RAW_ITEM_ONLY = Set.of(

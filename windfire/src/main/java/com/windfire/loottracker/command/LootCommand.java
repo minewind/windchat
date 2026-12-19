@@ -83,7 +83,7 @@ public class LootCommand {
 
     private void printStats(FabricClientCommandSource src, String keyType) {
         if (keyType == null) {
-            msg(src, "§cUnknown key type. Use: chaos, jester, tempest, paradox, dimensional, inferno");
+            msg(src, "§cUnknown key type. Use: chaos, jester, tempest, paradox, dimensional, inferno, origin");
             return;
         }
 
@@ -182,6 +182,7 @@ public class LootCommand {
             case "paradox"     -> KeyTypes.PARADOX;
             case "dimensional" -> KeyTypes.DIMENSIONAL;
             case "inferno"     -> KeyTypes.INFERNO;
+            case "origin"      -> KeyTypes.ORIGIN;
             default            -> {
                 for (String kt : KeyTypes.TRACKED) {
                     if (kt.toLowerCase().contains(input.toLowerCase())) yield kt;

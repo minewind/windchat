@@ -256,7 +256,7 @@ public class LootStorage {
         StringBuilder sb = new StringBuilder();
         for (String keyType : new String[]{
                 "Chaos Midas Key", "Tempest Midas Key", "Paradox Midas Key",
-                "Dimensional Midas Key", "Inferno Midas Key"}) {
+                "Dimensional Midas Key", "Inferno Midas Key", "Origin Midas Key"}) {
             List<DropRecord> records = readDropFile(dropsFileFor(keyType));
             long total = 0;
             for (DropRecord r : records) total += (r.count > 0 ? r.count : 1L);

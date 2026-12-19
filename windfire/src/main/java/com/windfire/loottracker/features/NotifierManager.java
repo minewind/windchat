@@ -30,7 +30,9 @@ public class NotifierManager {
         for (String tracked : wanted) {
             boolean anyTier = !tracked.matches(".+ [IVX]+$");
             if (anyTier) {
-                if (bareName.equals(tracked) || bareName.startsWith(tracked + " ")) return true;
+                String bare = bareName.toLowerCase();
+                String want = tracked.toLowerCase();
+                if (bare.equals(want) || bare.startsWith(want + " ")) return true;
             } else if (bareName.equalsIgnoreCase(tracked)) {
                 return true;
             }
@@ -85,6 +87,7 @@ public class NotifierManager {
             case KeyTypes.PARADOX -> "Paradox";
             case KeyTypes.DIMENSIONAL -> "Dimensional";
             case KeyTypes.INFERNO -> "Inferno";
+            case KeyTypes.ORIGIN -> "Origin";
             default -> keyType;
         };
     }

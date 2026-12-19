@@ -7,9 +7,11 @@ group = project.maven_group
 
 base { archivesName = project.archives_base_name }
 
-// WindChat is built next door (../build/libs). Windfire compiles against it,
-// and the dev client loads it so the addon has something to plug into.
-def windchatJar = fileTree(dir: '../build/libs', include: 'windchat-*.jar', exclude: '*-sources.jar')
+// The WindChat jar to build against: libs/ in the Windfire repo, or WindChat's
+// own build output when this folder sits inside the WindChat repo.
+def libsJar = fileTree(dir: 'libs', include: 'windchat-*.jar')
+def windchatJar = !libsJar.isEmpty() ? libsJar
+        : fileTree(dir: '../build/libs', include: 'windchat-*.jar', exclude: '*-sources.jar')
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -34,4 +36,8 @@ tasks.withType(JavaCompile).configureEach {
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from("LICENSE") { rename { "LICENSE_windfire" } }
 }

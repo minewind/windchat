@@ -56,7 +56,7 @@ public class WindfireSettings {
         for (String key : KeyTypes.ORDER) {
             page.info(key, "", () -> LootTrackerAddon.storage.getKeyCount(key) + " opened");
         }
-        page.info("Drop rates", "Type /wloot stats <key> in chat (chaos, jester, tempest, paradox, dimensional or inferno).")
+        page.info("Drop rates", "Type /wloot stats <key> in chat (chaos, jester, tempest, paradox, dimensional, inferno or origin).")
                 .button("Reload from file", "Read Windfire's config file again after editing it by hand.",
                         "Reload", reload);
     }

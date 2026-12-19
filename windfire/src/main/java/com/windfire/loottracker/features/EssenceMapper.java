@@ -68,6 +68,15 @@ public class EssenceMapper {
                 "Deep Freeze"
         );
 
+        add(KeyTypes.ORIGIN,
+                "Backtrack", "Cooldown Reduction on Crit", "Dimension Lock",
+                "Dye Pack Armor", "Ender Displacement", "Eye of Zeus", "Flame Eater",
+                "Frosty Sprites", "Grug Stomp", "Ice Cube", "Immortal Technique",
+                "Invisibility Cloak", "Limp String Curse", "Nature Spikes",
+                "Parry Projectile", "Reflect Projectiles on Block", "Solar Winds",
+                "Soul Backtracer", "Wing Eater"
+        );
+
         add(KeyTypes.CHAOS,
                 "Nausea", "Blind", "Wither", "Poison", "Slow", "Bind", "Cripple",
                 "Feed Blocker", "Marker", "Magic Disrupt", "Starve", "Reduce Heal",

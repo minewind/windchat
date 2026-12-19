@@ -5,7 +5,13 @@
   "name": "Windfire",
   "description": "Key drop tracking, loot notifications and stats for Minewind, as a WindChat addon.",
   "authors": ["dove"],
+  "contact": {
+    "homepage": "https://github.com/minewind/windfire",
+    "sources": "https://github.com/minewind/windfire",
+    "issues": "https://github.com/minewind/windfire/issues"
+  },
   "license": "MIT",
+  "icon": "assets/windfire/icon.png",
   "environment": "client",
   "entrypoints": {
     "windchat": ["com.windfire.loottracker.LootTrackerAddon"]
@@ -15,6 +21,6 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*",
-    "windchat": ">=2.0.0-alpha.20"
+    "windchat": ">=2.0.0-rc.1"
   }
 }

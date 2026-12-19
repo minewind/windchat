@@ -31,6 +31,7 @@ public class LootTrackerConfig {
     public boolean trackParadoxMidasKey    = true;
     public boolean trackDimensionalMidasKey = true;
     public boolean trackInfernoMidasKey    = true;
+    public boolean trackOriginMidasKey     = true;
 
     public Map<String, List<String>> tracked_essences = new LinkedHashMap<>();
 
@@ -139,7 +140,7 @@ public class LootTrackerConfig {
     private void ensureDefaults() {
         if (tracked_essences == null) tracked_essences = new LinkedHashMap<>();
         if (tracked_armor    == null) tracked_armor    = new ArrayList<>();
-        for (String section : List.of("chaos", "tempest", "paradox", "dimensional", "inferno")) {
+        for (String section : List.of("chaos", "tempest", "paradox", "dimensional", "inferno", "origin")) {
             tracked_essences.putIfAbsent(section, new ArrayList<>());
         }
     }
@@ -153,6 +154,7 @@ public class LootTrackerConfig {
             case KeyTypes.PARADOX     -> trackParadoxMidasKey;
             case KeyTypes.DIMENSIONAL -> trackDimensionalMidasKey;
             case KeyTypes.INFERNO     -> trackInfernoMidasKey;
+            case KeyTypes.ORIGIN      -> trackOriginMidasKey;
             default                   -> false;
         };
     }
@@ -165,6 +167,7 @@ public class LootTrackerConfig {
             case KeyTypes.PARADOX     -> trackParadoxMidasKey;
             case KeyTypes.DIMENSIONAL -> trackDimensionalMidasKey;
             case KeyTypes.INFERNO     -> trackInfernoMidasKey;
+            case KeyTypes.ORIGIN      -> trackOriginMidasKey;
             default                   -> false;
         };
     }
@@ -177,6 +180,7 @@ public class LootTrackerConfig {
             case KeyTypes.PARADOX     -> trackParadoxMidasKey = on;
             case KeyTypes.DIMENSIONAL -> trackDimensionalMidasKey = on;
             case KeyTypes.INFERNO     -> trackInfernoMidasKey = on;
+            case KeyTypes.ORIGIN      -> trackOriginMidasKey = on;
             default                   -> { }
         }
     }
@@ -189,6 +193,7 @@ public class LootTrackerConfig {
             case KeyTypes.PARADOX     -> "paradox";
             case KeyTypes.DIMENSIONAL -> "dimensional";
             case KeyTypes.INFERNO     -> "inferno";
+            case KeyTypes.ORIGIN      -> "origin";
             default                   -> keyType.toLowerCase().replace(" ", "_");
         };
     }
