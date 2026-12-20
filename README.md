@@ -41,7 +41,8 @@ Your `windchat.json` carries over, including tabs, mutes, filters, pinned DMs, c
 - **Chat heads**: a player's face next to their messages, nicknames included
 - **Nickname lookup**: can ask `/realname` about unknown nicknames and remember the answer
 - **Teleport requests** get Accept and Ignore buttons, shown on every tab for 2 minutes
-- Mentions show in orange and DMs in pink
+- Mentions show in orange and DMs in pink. Mentions count in clan chat too, and in event results that name you
+- **Links**: web addresses in chat are clickable, and open an "Open this link?" popup with Open, Copy and Cancel
 - Background opacity setting
 
 ### Right-click menu

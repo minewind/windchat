@@ -92,6 +92,11 @@ public class Rules {
         return false;
     }
 
+    public static boolean namesYou(String plain, String ownName) {
+        if (!WindChatClient.config.notifyOnMention || ownName == null || ownName.isBlank()) return false;
+        return Pattern.compile("(?i)(?<![A-Za-z0-9_])" + Pattern.quote(ownName) + "(?![A-Za-z0-9_])").matcher(plain).find();
+    }
+
     public static boolean shouldHide(String plain) {
         WindChatConfig cfg = WindChatClient.config;
         String lower = plain.toLowerCase();

@@ -35,7 +35,9 @@ public class Pipeline {
         String ownName = Game.playerName();
         Channel channel = Rules.classify(plain);
         String partner = channel == Channel.DM ? Rules.dmPartner(plain) : null;
-        boolean mention = channel == Channel.MAIN && Rules.isMention(plain, ownName);
+        boolean mention = (channel == Channel.MAIN || channel == Channel.CLAN || channel == Channel.GLOBAL_ONLY)
+                ? Rules.isMention(plain, ownName)
+                : channel == Channel.EVENTS && Rules.namesYou(plain, ownName);
 
         Component text = original;
         boolean interactive = TextTools.hasRunCommand(original);
@@ -44,6 +46,8 @@ public class Pipeline {
             if (channel == Channel.DM) text = TextTools.colorLine(text, DM_COLOR);
             if (mention) text = highlightMention(text, ownName);
         }
+
+        if (Game.mc().options.chatLinks().get()) text = TextTools.linkify(text);
 
         String accept = TextTools.findCommand(original, "tpaccept", "accepttp", "tpyes");
         boolean teleport = accept != null || Rules.looksLikeTeleportRequest(plain);

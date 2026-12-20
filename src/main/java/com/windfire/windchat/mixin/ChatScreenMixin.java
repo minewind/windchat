@@ -5,6 +5,10 @@ import com.windfire.windchat.core.Tab;
 import com.windfire.windchat.core.Tabs;
 import com.windfire.windchat.mc.Game;
 import com.windfire.windchat.ui.ChatBox;
+import com.windfire.windchat.ui.LinkScreen;
+import java.net.URI;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -47,6 +51,16 @@ public abstract class ChatScreenMixin {
         boolean left = event.button() == InputConstants.MOUSE_BUTTON_LEFT;
         boolean right = event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
         if (ChatBox.mouseClicked(event.x(), event.y(), left, right)) cir.setReturnValue(true);
+    }
+
+    @Inject(method = "handleComponentClicked", at = @At("HEAD"), cancellable = true)
+    private void windchat$link(Style clicked, boolean allowInsertions, CallbackInfoReturnable<Boolean> cir) {
+        if (allowInsertions) return;
+        if (clicked.getClickEvent() instanceof ClickEvent.OpenUrl(URI uri)
+                && Game.mc().options.chatLinks().get()) {
+            LinkScreen.open((ChatScreen) (Object) this, uri);
+            cir.setReturnValue(true);
+        }
     }
 
     @Inject(method = "handleChatInput", at = @At("HEAD"), cancellable = true)

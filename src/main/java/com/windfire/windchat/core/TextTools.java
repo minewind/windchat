@@ -29,6 +29,41 @@ public class TextTools {
         return out;
     }
 
+    private static final Pattern URL = Pattern.compile(
+            "(?i)\\b((?:https?://|www\\.)[^\\s<>\"]+|[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:com|net|org|gg|io|wiki|me|co|tv|xyz|dev|app|link|us|uk|ca)(?:/[^\\s<>\"]*)?)");
+
+    public static Component linkify(Component c) {
+        List<Run> runs = flatten(c);
+        List<Run> out = new ArrayList<>();
+        boolean changed = false;
+        for (Run r : runs) {
+            if (r.style().getClickEvent() != null) {
+                out.add(r);
+                continue;
+            }
+            Matcher m = URL.matcher(r.text());
+            int last = 0;
+            while (m.find()) {
+                String url = m.group(1).replaceAll("[.,!?;:)\\]]+$", "");
+                if (url.isEmpty()) continue;
+                java.net.URI uri;
+                try {
+                    uri = new java.net.URI(url.matches("(?i)https?://.*") ? url : "https://" + url);
+                } catch (Exception e) {
+                    continue;
+                }
+                int start = m.start(1);
+                int end = start + url.length();
+                if (start > last) out.add(new Run(r.style(), r.text().substring(last, start)));
+                out.add(new Run(r.style().withClickEvent(new ClickEvent.OpenUrl(uri)).withUnderlined(true), url));
+                last = end;
+                changed = true;
+            }
+            if (last < r.text().length()) out.add(new Run(r.style(), r.text().substring(last)));
+        }
+        return changed ? build(out) : c;
+    }
+
     public static String findCommand(Component c, String... keywords) {
         for (Run r : flatten(c)) {
             if (!(r.style().getClickEvent() instanceof ClickEvent.RunCommand run)) continue;

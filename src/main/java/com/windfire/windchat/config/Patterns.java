@@ -64,7 +64,23 @@ public class Patterns {
             "\\bdiscovered the floor was lava\\b",
             "\\bwalked into the danger zone\\b",
             "\\bwas poked to death\\b",
-            "\\bwas skewered by\\b"
+            "\\bwas skewered by\\b",
+            "\\bwas smashed by\\b",
+            "\\bwas speared by\\b",
+            "\\bwas roasted in dragon's breath\\b",
+            "\\bdied from dehydration\\b",
+            "\\bwas killed by even more magic\\b",
+            "\\bwent off with a bang\\b",
+            "\\bwas frozen to death by\\b",
+            "^\\S+ was killed$",
+            "\\bwas killed while (fighting|trying to hurt)\\b",
+            "\\bwas killed by\\b.+\\bwhile trying to hurt\\b",
+            "\\bwas killed by \\[?Intentional Game Design\\]?",
+            "\\bleft the confines of this world\\b",
+            "\\bdidn't want to live in the same world as\\b",
+            "\\bfell too far and was finished by\\b",
+            "\\bnot just the floor is lava\\b",
+            "^\\S+ (was )?(zapped|sparked|maced|speared|smashed|fragged|rekt) by \\S+"
     );
 
     private static final List<String> BUILTIN_EVENTS = List.of(
