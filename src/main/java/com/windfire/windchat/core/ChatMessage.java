@@ -19,6 +19,7 @@ public class ChatMessage {
     public String senderGuess;
     public String tpDenyCommand;
     public boolean tpAnswered;
+    public Component original;
 
     public List<FormattedCharSequence> lines;
     public int linesKey = -1;

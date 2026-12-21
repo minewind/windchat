@@ -49,6 +49,7 @@ Your `windchat.json` carries over, including tabs, mutes, filters, pinned DMs, c
 ### Right-click menu
 - Copy a message, with or without its time
 - Screenshot one message or the whole chat box straight to your clipboard (on Mac it's saved to your screenshots folder)
+- **Copy debug info**: copies how WindChat read a message (which tab, who sent it) plus the raw message from the server. Paste it in a bug report when a message lands in the wrong tab
 
 ### Look
 - Themes: **Slate**, **Glass** and **Rail** (tabs in a side list)

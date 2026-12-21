@@ -27,7 +27,7 @@ public class Pipeline {
 
     private static boolean handle(Component original) {
         WindChatConfig cfg = WindChatClient.config;
-        String plain = Rules.clean(original.getString());
+        String plain = Rules.clean(TextTools.plain(original));
         WindChat.fireChat(original, plain);
         if (Rules.shouldHide(plain)) return true;
         if (Nicknames.onLine(plain)) return true;
@@ -62,6 +62,7 @@ public class Pipeline {
 
         ChatMessage message = new ChatMessage(text, plain, channel, incoming.isMention(), partner, null);
         message.sender = sender;
+        message.original = original;
         message.senderGuess = guess;
         Nicknames.consider(message);
 
@@ -85,7 +86,7 @@ public class Pipeline {
     }
 
     public static void postToAddonTab(String tabId, Component text, boolean ping) {
-        Tabs.addMessage(new ChatMessage(text, text.getString(), Channel.ADDON, false, null, tabId));
+        Tabs.addMessage(new ChatMessage(text, TextTools.plain(text), Channel.ADDON, false, null, tabId));
         if (ping && WindChatClient.config.notifySound) Game.play(WindChatClient.config.addonSound);
     }
 
@@ -98,7 +99,7 @@ public class Pipeline {
             alternatives.append(Pattern.quote(w));
         }
         Pattern p = Pattern.compile(alternatives.toString(), Pattern.CASE_INSENSITIVE);
-        int from = Math.max(0, Rules.bodyStart(text.getString()));
+        int from = Math.max(0, Rules.bodyStart(TextTools.plain(text)));
         return TextTools.colorMatches(text, p, from, MENTION_COLOR, true);
     }
 

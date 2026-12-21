@@ -88,7 +88,7 @@ public class Game {
         for (PlayerInfo info : players) {
             Component shown = info.getTabListDisplayName();
             if (shown == null) continue;
-            Matcher m = NAME.matcher(shown.getString().replaceAll("§.", ""));
+            Matcher m = NAME.matcher(com.windfire.windchat.core.TextTools.plain(shown).replaceAll("§.", ""));
             while (m.find()) {
                 String word = m.group().toLowerCase();
                 PlayerInfo before = map.putIfAbsent(word, info);

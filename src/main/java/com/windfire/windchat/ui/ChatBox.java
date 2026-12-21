@@ -2,6 +2,7 @@ package com.windfire.windchat.ui;
 
 import com.windfire.windchat.WindChatClient;
 import com.windfire.windchat.config.WindChatConfig;
+import com.windfire.windchat.core.TextTools;
 import com.windfire.windchat.core.ChatMessage;
 import com.windfire.windchat.core.Tab;
 import com.windfire.windchat.core.Tabs;
@@ -126,7 +127,7 @@ public class ChatBox {
     private static final java.util.Map<ChatMessage, Area> messageAreas = new java.util.HashMap<>();
     private static ChatMessage menuMessage;
     private static int menuX, menuY;
-    private static final String[] MENU = {"Copy message", "Copy with time", "Screenshot message", "Screenshot chat"};
+    private static final String[] MENU = {"Copy message", "Copy with time", "Screenshot message", "Screenshot chat", "Copy debug info"};
 
     private static void openMenu(ChatMessage m) {
         menuMessage = m;
@@ -165,15 +166,46 @@ public class ChatBox {
         menuMessage = null;
         Game.click();
         switch (item) {
-            case 0 -> Game.copy(m.text.getString());
-            case 1 -> Game.copy(withTimestamp(m).getString());
+            case 0 -> Game.copy(TextTools.plain(m.text));
+            case 1 -> Game.copy(TextTools.plain(withTimestamp(m)));
             case 2 -> {
                 Area a = messageAreas.get(m);
                 if (a == null) return;
                 ChatCapture.request(msgX0, Math.max(msgTop, a.y0 - 1), x1, Math.min(bottom, a.y1 + 1), "the message");
             }
-            default -> ChatCapture.request(x0, top, x1, bottom, "the chat");
+            case 3 -> ChatCapture.request(x0, top, x1, bottom, "the chat");
+            default -> {
+                Game.copy(debugInfo(m));
+                Game.tell("[WindChat] Copied debug info for that message. Paste it where you report the problem.");
+            }
         }
+    }
+
+    private static String debugInfo(ChatMessage m) {
+        String version = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("windchat")
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
+        StringBuilder sb = new StringBuilder();
+        sb.append("WindChat ").append(version).append(" debug info\n");
+        sb.append("Channel: ").append(m.channel);
+        if (m.dmPartner != null) sb.append(" (DM with ").append(m.dmPartner).append(")");
+        if (m.addonTabId != null) sb.append(" (addon tab ").append(m.addonTabId).append(")");
+        sb.append("\nMention: ").append(m.mention);
+        sb.append("\nSender: ").append(m.sender != null ? m.sender.getProfile().name() : "none")
+                .append(" (guess ").append(m.senderGuess).append(")");
+        sb.append("\nPlain: ").append(m.plain);
+        Component raw = m.original != null ? m.original : m.text;
+        sb.append("\nRaw: ");
+        try {
+            var level = Game.mc().level;
+            com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops = level != null
+                    ? level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE)
+                    : com.mojang.serialization.JsonOps.INSTANCE;
+            sb.append(net.minecraft.network.chat.ComponentSerialization.CODEC.encodeStart(ops, raw)
+                    .result().map(Object::toString).orElse(raw.getString()));
+        } catch (Exception e) {
+            sb.append(raw.getString());
+        }
+        return sb.toString();
     }
 
     public static void collectClickableText(ActiveTextCollector collector) {

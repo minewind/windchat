@@ -23,6 +23,27 @@ public class TextTools {
         return runs;
     }
 
+    public static final String OBJECT = "\uFFFC";
+
+    public static String plain(Component c) {
+        StringBuilder sb = new StringBuilder();
+        c.visit((style, text) -> {
+            sb.append(text);
+            return Optional.empty();
+        }, Style.EMPTY);
+        return sb.toString().replace(OBJECT, "");
+    }
+
+    private static int runIndex(CharSequence whole, int plainIndex) {
+        int seen = 0;
+        for (int i = 0; i < whole.length(); i++) {
+            if (whole.charAt(i) == OBJECT.charAt(0)) continue;
+            if (seen == plainIndex) return i;
+            seen++;
+        }
+        return whole.length();
+    }
+
     public static Component build(List<Run> runs) {
         MutableComponent out = Component.empty();
         for (Run r : runs) out.append(Component.literal(r.text()).setStyle(r.style()));
@@ -147,6 +168,7 @@ public class TextTools {
         for (Run r : runs) whole.append(r.text());
 
         boolean[] hit = new boolean[whole.length()];
+        fromIndex = fromIndex <= 0 ? 0 : runIndex(whole, fromIndex);
         Matcher m = pattern.matcher(whole);
         boolean any = false;
         while (m.find()) {
