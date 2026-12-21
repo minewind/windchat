@@ -36,7 +36,7 @@ Your `windchat.json` carries over, including tabs, mutes, filters, pinned DMs, c
 ### Chat box
 - Drag the grips to move or resize it, or set width and lines in settings
 - **Text size**: 50% to 150%, for big GUI scales (Settings > Appearance > Size and position)
-- **Persistent chat**: the box stays on screen instead of fading
+- **Persistent chat**: the box stays on screen instead of fading. Turn it off to fade after 1 to 30 seconds, or right away when you close chat
 - Keeps up to 4,000 messages, even across teleports, server switches and reconnects
 - Timestamps: 12 hour, 24 hour or off
 - **Chat heads**: a player's face next to their messages, nicknames included

@@ -20,6 +20,7 @@ public class WindChatConfig {
     public String accentColor = "";
     public String backgroundColor = "";
     public boolean chatAlwaysVisible = true;
+    public int chatFadeSeconds = 10;
     public String interfaceFont = "figtree";
     public int chatOpacity = 100;
     public boolean chatHeads = true;
@@ -176,6 +177,7 @@ public class WindChatConfig {
         boxLines = Math.max(3, Math.min(40, boxLines));
         if (chatTextSize <= 0) chatTextSize = 100;
         chatTextSize = Math.max(50, Math.min(150, chatTextSize));
+        chatFadeSeconds = Math.max(0, Math.min(30, chatFadeSeconds));
         chatOpacity = Math.max(0, Math.min(100, chatOpacity));
     }
 }

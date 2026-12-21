@@ -71,8 +71,11 @@ public class SettingsPages {
                 .add(Option.choice("Timestamps", "Show the time in front of every message.", List.of("Off", "12H", "24H"),
                         () -> cfg().timestampMode.equalsIgnoreCase("OFF") ? "Off" : cfg().timestampMode.toUpperCase(),
                         v -> cfg().timestampMode = v.toUpperCase()))
-                .add(Option.toggle("Persistent chat", "Keep the chat box on screen. When off it fades out after a few seconds without new messages.",
+                .add(Option.toggle("Persistent chat", "Keep the chat box on screen. When off it fades out after the time set in Fade after.",
                         () -> cfg().chatAlwaysVisible, v -> cfg().chatAlwaysVisible = v))
+                .add(seconds(Option.slider("Fade after", "When Persistent chat is off: how many seconds the chat box stays after the last message before it fades. "
+                                + "At 0 it disappears as soon as you close chat, and new messages only show when you open it.", 0, 30,
+                        () -> cfg().chatFadeSeconds, v -> cfg().chatFadeSeconds = v)))
                 .add(Option.toggle("Keep chat history", "Do not clear chat when you teleport, switch servers or reconnect. Up to 4,000 messages are kept. Use /windchat clear to wipe it yourself.",
                         () -> cfg().keepChatHistory, v -> cfg().keepChatHistory = v))
                 .add(Option.toggle("Chat heads", "Show a player's face in front of their messages, like the Chat Heads mod. Works for players on the server you are on.",
@@ -225,6 +228,11 @@ public class SettingsPages {
                     cfg().colorRules.add(r);
                 },
                 i -> cfg().colorRules.remove(i));
+    }
+
+    private static Option seconds(Option o) {
+        o.format = v -> v == 0 ? "Instant" : v + "s";
+        return o;
     }
 
     private static Option percent(Option o) {

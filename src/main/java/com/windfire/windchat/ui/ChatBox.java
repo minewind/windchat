@@ -31,7 +31,6 @@ public class ChatBox {
     private static final int GRIP_W = 9;
     private static final int RAIL_ROW = 11;
     private static final int HEAD_W = 11;
-    private static final long STAY_MS = 10_000L;
     private static final long FADE_MS = 800L;
     private static final int DARK_TEXT = 0xFF08131D;
     private static final int SELECTED_ROW = 0x59FFD23F;
@@ -98,9 +97,11 @@ public class ChatBox {
 
         fade = 1f;
         if (!focused && !WindChatClient.config.chatAlwaysVisible) {
+            long stay = WindChatClient.config.chatFadeSeconds * 1000L;
+            if (stay <= 0) return;
             long idle = now - lastActivity;
-            if (idle > STAY_MS + FADE_MS) return;
-            if (idle > STAY_MS) fade = 1f - (idle - STAY_MS) / (float) FADE_MS;
+            if (idle > stay + FADE_MS) return;
+            if (idle > stay) fade = 1f - (idle - stay) / (float) FADE_MS;
         }
 
         hits.clear();
