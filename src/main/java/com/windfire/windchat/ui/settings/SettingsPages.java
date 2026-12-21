@@ -86,6 +86,9 @@ public class SettingsPages {
                         () -> cfg().boxWidth, v -> cfg().boxWidth = v))
                 .add(Option.slider("Lines", "How many lines of chat are visible.", 3, 30,
                         () -> cfg().boxLines, v -> cfg().boxLines = v))
+                .add(percent(Option.slider("Text size", "Size of chat messages in percent. Handy with a big GUI scale. "
+                                + "This replaces Minecraft's Chat Text Size slider, which WindChat does not use.", 50, 150,
+                        () -> cfg().chatTextSize, v -> cfg().chatTextSize = v)))
                 .add(Option.button("Position", "Put the chat box back in the bottom left corner.", "Reset", () -> {
                     cfg().boxX = 2;
                     cfg().boxBottom = 40;
@@ -222,5 +225,10 @@ public class SettingsPages {
                     cfg().colorRules.add(r);
                 },
                 i -> cfg().colorRules.remove(i));
+    }
+
+    private static Option percent(Option o) {
+        o.format = v -> v + "%";
+        return o;
     }
 }

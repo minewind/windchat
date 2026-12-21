@@ -30,6 +30,7 @@ public class WindChatConfig {
     public int boxBottom = 40;
     public int boxWidth = 330;
     public int boxLines = 10;
+    public int chatTextSize = 100;
 
     public boolean notifyOnDM = true;
     public boolean notifyOnMention = true;
@@ -173,6 +174,8 @@ public class WindChatConfig {
         autoPostIntervalMinutes = Math.max(1, Math.min(60, autoPostIntervalMinutes));
         boxWidth = Math.max(160, boxWidth);
         boxLines = Math.max(3, Math.min(40, boxLines));
+        if (chatTextSize <= 0) chatTextSize = 100;
+        chatTextSize = Math.max(50, Math.min(150, chatTextSize));
         chatOpacity = Math.max(0, Math.min(100, chatOpacity));
     }
 }

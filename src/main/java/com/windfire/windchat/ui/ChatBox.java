@@ -45,6 +45,8 @@ public class ChatBox {
     private static int x0, x1;
     private static int top;
     private static int msgX0, msgTop, bottom;
+    private static float textScale = 1f;
+    private static int vX1, vTop;
     private static int panelBottom;
     private static int inputX0, inputX1, inputTop;
     private static int screenW, screenH;
@@ -175,7 +177,9 @@ public class ChatBox {
 
     public static void collectClickableText(ActiveTextCollector collector) {
         ActiveTextCollector.Parameters old = collector.defaultParameters();
-        collector.defaultParameters(old.withScissor(msgX0, x1, msgTop, bottom));
+        org.joml.Matrix3x2f pose = new org.joml.Matrix3x2f(old.pose());
+        applyTextScale(pose);
+        collector.defaultParameters(old.withScissor(msgX0, x1, msgTop, bottom).withPose(pose));
         emitLines(null, collector, null);
         collector.defaultParameters(old);
     }
@@ -237,7 +241,8 @@ public class ChatBox {
         int width = Math.max(160, Math.min(cfg.boxWidth, w - 4));
         x0 = Math.max(0, Math.min(cfg.boxX, w - width));
         x1 = x0 + width;
-        int bodyH = cfg.boxLines * LINE_H + 4;
+        textScale = Math.max(0.4f, Math.min(1.5f, cfg.chatTextSize / 100f));
+        int bodyH = Math.round((cfg.boxLines * LINE_H + 4) * textScale);
         int header = headerH(t);
         bottom = Math.max(header + bodyH, Math.min(h - cfg.boxBottom, h - INPUT_H - inputGap(t)));
         msgTop = bottom - bodyH;
@@ -255,10 +260,34 @@ public class ChatBox {
             panelBottom = bottom;
         }
         inputX1 = x1;
+        vX1 = msgX0 + Math.round((x1 - msgX0) / textScale);
+        vTop = bottom - Math.round((bottom - msgTop) / textScale);
     }
 
     private static int textWidth() {
-        return x1 - msgX0 - PAD * 2 - 4;
+        return vX1 - msgX0 - PAD * 2 - 4;
+    }
+
+    private static int sx(float vx) {
+        return Math.round(msgX0 + (vx - msgX0) * textScale);
+    }
+
+    private static int sy(float vy) {
+        return Math.round(bottom + (vy - bottom) * textScale);
+    }
+
+    private static double vMouseX() {
+        return msgX0 + (mouseX - msgX0) / textScale;
+    }
+
+    private static double vMouseY() {
+        return bottom + (mouseY - bottom) / textScale;
+    }
+
+    private static void applyTextScale(org.joml.Matrix3x2f pose) {
+        pose.translate(msgX0, bottom);
+        pose.scale(textScale, textScale);
+        pose.translate(-msgX0, -bottom);
     }
 
     private static void rebuildLayout() {
@@ -318,7 +347,7 @@ public class ChatBox {
     }
 
     private static float clampScroll(float value) {
-        int bodyH = bottom - msgTop - 4;
+        int bodyH = bottom - vTop - 4;
         int max = Math.max(0, lines.size() * LINE_H - bodyH);
         return Math.max(0, Math.min(max, value));
     }
@@ -578,15 +607,18 @@ public class ChatBox {
 
     private static void drawMessages(GuiGraphicsExtractor g, Theme t, boolean focused) {
         g.enableScissor(msgX0, msgTop, x1, bottom);
+        g.pose().pushMatrix();
+        applyTextScale(g.pose());
         GuiGraphicsExtractor.HoveredTextEffects effects = focused
                 ? GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR
                 : GuiGraphicsExtractor.HoveredTextEffects.NONE;
         ActiveTextCollector collector = g.textRenderer(effects);
         collector.defaultParameters(collector.defaultParameters().withOpacity(fade));
         emitLines(g, collector, t);
+        g.pose().popMatrix();
         g.disableScissor();
 
-        int bodyH = bottom - msgTop - 4;
+        int bodyH = bottom - vTop - 4;
         int contentH = lines.size() * LINE_H;
         if (contentH > bodyH && (focused || scroll > 0)) {
             int inset = t.panelRadius > 3 ? 3 : 0;
@@ -609,22 +641,23 @@ public class ChatBox {
         for (int i = lines.size() - 1; i >= 0; i--) {
             int y = baseY - (lines.size() - i) * LINE_H;
             if (y >= bottom) continue;
-            if (y + LINE_H <= msgTop) break;
+            if (y + LINE_H <= vTop) break;
             Line line = lines.get(i);
             if (g != null) {
                 ChatMessage msg = line.message;
+                int sy0 = sy(y), sy1 = sy(y + LINE_H);
                 Area a = messageAreas.get(msg);
-                messageAreas.put(msg, a == null ? new Area(y, y + LINE_H) : new Area(Math.min(a.y0, y), Math.max(a.y1, y + LINE_H)));
+                messageAreas.put(msg, a == null ? new Area(sy0, sy1) : new Area(Math.min(a.y0, sy0), Math.max(a.y1, sy1)));
                 if (wasFocused) {
-                    hits.add(new Hit(msgX0, Math.max(y, msgTop), x1, Math.min(y + LINE_H, bottom), true, () -> openMenu(msg)));
+                    hits.add(new Hit(msgX0, Math.max(sy0, msgTop), x1, Math.min(sy1, bottom), true, () -> openMenu(msg)));
                 }
             }
             int rowColor = line.message == menuMessage ? SELECTED_ROW : line.message.mention ? t.mentionRow : 0;
             if (g != null && rowColor != 0) {
                 if (t.panelRadius > 3) {
-                    rrect(g, msgX0 + 2, y, x1 - 5, y + LINE_H, 2, rowColor);
+                    rrect(g, msgX0 + 2, y, vX1 - 5, y + LINE_H, 2, rowColor);
                 } else {
-                    fill(g, msgX0, y, x1 - 2, y + LINE_H, rowColor);
+                    fill(g, msgX0, y, vX1 - 2, y + LINE_H, rowColor);
                 }
             }
             if (g != null && line.first && line.indent > 0) {
@@ -646,21 +679,21 @@ public class ChatBox {
     private static void drawTpButtons(GuiGraphicsExtractor g, Theme t, Font font, ChatMessage m, int y) {
         int ignoreW = Draw.width(font, "Ignore") + 8;
         int acceptW = Draw.width(font, "Accept") + 8;
-        int ix = x1 - 4 - PAD - ignoreW;
+        int ix = vX1 - 4 - PAD - ignoreW;
         int ax = ix - 3 - acceptW;
         boolean live = m.tpPending();
         int acceptColor = live ? t.accept : 0xFF000000 | Theme.mix(t.accept, 0x4A4F57, 0.6f);
         int ignoreColor = live ? t.ignore : 0xFF000000 | Theme.mix(t.ignore, 0x4A4F57, 0.6f);
         drawButton(g, t, font, "Accept", ax, y, acceptW, acceptColor, live);
         drawButton(g, t, font, "Ignore", ix, y, ignoreW, ignoreColor, false);
-        if (y < msgTop || y + LINE_H > bottom) return;
-        hits.add(new Hit(ax, y, ax + acceptW, y + LINE_H, false, () -> {
+        if (y < vTop || y + LINE_H > bottom) return;
+        hits.add(new Hit(sx(ax), sy(y), sx(ax + acceptW), sy(y + LINE_H), false, () -> {
             Game.send(m.tpCommand);
             m.tpAnswered = true;
             Tabs.version++;
             Game.click();
         }));
-        hits.add(new Hit(ix, y, ix + ignoreW, y + LINE_H, false, () -> {
+        hits.add(new Hit(sx(ix), sy(y), sx(ix + ignoreW), sy(y + LINE_H), false, () -> {
             if (m.tpDenyCommand != null) Game.send(m.tpDenyCommand);
             m.tpAnswered = true;
             Tabs.version++;
@@ -670,7 +703,8 @@ public class ChatBox {
 
     private static void drawButton(GuiGraphicsExtractor g, Theme t, Font font, String label, int x, int y, int w,
                                    int color, boolean primary) {
-        boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + LINE_H;
+        double mx = vMouseX(), my = vMouseY();
+        boolean hover = mx >= x && mx < x + w && my >= y && my < y + LINE_H;
         if (t.filledButtons) {
             int bg = primary ? color : hover ? 0x33FFFFFF : 0x24FFFFFF;
             if (primary && hover) bg = 0xFF000000 | brighten(color);
@@ -741,8 +775,9 @@ public class ChatBox {
             cfg.boxBottom = Math.max(INPUT_H + inputGap(t), Math.min(screenH - header - 34, dragBottom - dy));
         } else {
             cfg.boxWidth = Math.max(160, Math.min(screenW - dragX, dragWidth + dx));
-            int maxLines = Math.max(3, (screenH - dragBottom - header - 8) / LINE_H);
-            cfg.boxLines = Math.max(3, Math.min(maxLines, dragLines - Math.round(dy / (float) LINE_H)));
+            float lineH = LINE_H * textScale;
+            int maxLines = Math.max(3, (int) ((screenH - dragBottom - header - 8) / lineH));
+            cfg.boxLines = Math.max(3, Math.min(maxLines, dragLines - Math.round(dy / lineH)));
         }
     }
 
