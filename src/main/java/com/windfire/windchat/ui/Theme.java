@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Theme {
-    public enum Layout { TOP_TABS, SIDE_RAIL }
+    public enum Layout { TOP_TABS, SIDE_RAIL, BOTTOM_TABS }
     public enum TabStyle { UNDERLINE, PILL, LIST }
 
     public final String id;
@@ -195,6 +195,7 @@ public class Theme {
         NAMES.put("slate", "Slate");
         NAMES.put("glass", "Glass");
         NAMES.put("rail", "Rail");
+        NAMES.put("dock", "Dock");
     }
 
     public static Map<String, String> all() {
@@ -226,6 +227,7 @@ public class Theme {
                 t.filledButtons = true;
                 t.panelBorder = true;
             }
+            case "dock" -> t.layout = Layout.BOTTOM_TABS;
             default -> { }
         }
         return t;
