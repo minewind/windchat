@@ -48,6 +48,7 @@ public class ChatBox {
     private static float textScale = 1f;
     private static int vX1, vTop;
     private static int panelBottom;
+    private static int tabTop, tabBottom;
     private static int inputX0, inputX1, inputTop;
     private static int screenW, screenH;
 
@@ -111,7 +112,7 @@ public class ChatBox {
         if (t.layout == Theme.Layout.SIDE_RAIL) {
             drawRail(g, t);
         } else {
-            drawTopTabs(g, t, focused);
+            drawTabs(g, t, focused);
         }
         drawMessages(g, t, focused && !capture);
         if (focused) {
@@ -173,7 +174,7 @@ public class ChatBox {
                 if (a == null) return;
                 ChatCapture.request(msgX0, Math.max(msgTop, a.y0 - 1), x1, Math.min(bottom, a.y1 + 1), "the message");
             }
-            case 3 -> ChatCapture.request(x0, top, x1, bottom, "the chat");
+            case 3 -> ChatCapture.request(x0, top, x1, bottom + footerH(Theme.current()), "the chat");
             default -> {
                 Game.copy(debugInfo(m));
                 Game.tell("[WindChat] Copied debug info for that message. Paste it where you report the problem.");
@@ -239,7 +240,7 @@ public class ChatBox {
                 railScroll = Math.max(0, Math.min(maxScroll, railScroll - amount * RAIL_ROW));
                 return;
             }
-        } else if (mouseY >= top && mouseY < msgTop && mouseX >= x0 && mouseX < x1) {
+        } else if (mouseY >= tabTop && mouseY < tabBottom && mouseX >= x0 && mouseX < x1) {
             List<Tab> tabs = Tabs.visible();
             int index = tabs.indexOf(Tabs.active()) + (amount > 0 ? -1 : 1);
             if (index >= 0 && index < tabs.size()) switchTab(tabs.get(index));
@@ -259,7 +260,11 @@ public class ChatBox {
     }
 
     private static int headerH(Theme t) {
-        return t.layout == Theme.Layout.SIDE_RAIL ? 0 : t.tabBarH;
+        return t.layout == Theme.Layout.TOP_TABS ? t.tabBarH : 0;
+    }
+
+    private static int footerH(Theme t) {
+        return t.layout == Theme.Layout.BOTTOM_TABS ? t.tabBarH : 0;
     }
 
     private static int inputGap(Theme t) {
@@ -277,9 +282,12 @@ public class ChatBox {
         textScale = Math.max(0.4f, Math.min(1.5f, cfg.chatTextSize / 100f));
         int bodyH = Math.round((cfg.boxLines * LINE_H + 4) * textScale);
         int header = headerH(t);
-        bottom = Math.max(header + bodyH, Math.min(h - cfg.boxBottom, h - INPUT_H - inputGap(t)));
+        int footer = footerH(t);
+        bottom = Math.max(header + bodyH, Math.min(h - cfg.boxBottom, h - INPUT_H - inputGap(t)) - footer);
         msgTop = bottom - bodyH;
         top = msgTop - header;
+        tabTop = footer > 0 ? bottom : top;
+        tabBottom = tabTop + t.tabBarH;
 
         if (t.layout == Theme.Layout.SIDE_RAIL) {
             msgX0 = x0 + t.railW;
@@ -289,8 +297,8 @@ public class ChatBox {
         } else {
             msgX0 = x0;
             inputX0 = x0;
-            inputTop = bottom + inputGap(t);
-            panelBottom = bottom;
+            panelBottom = bottom + footer;
+            inputTop = panelBottom + inputGap(t);
         }
         inputX1 = x1;
         vX1 = msgX0 + Math.round((x1 - msgX0) / textScale);
@@ -402,19 +410,21 @@ public class ChatBox {
         return w + (pills(t) ? 3 : 0);
     }
 
-    private static void drawTopTabs(GuiGraphicsExtractor g, Theme t, boolean focused) {
+    private static void drawTabs(GuiGraphicsExtractor g, Theme t, boolean focused) {
         Font font = Game.font();
+        boolean below = t.layout == Theme.Layout.BOTTOM_TABS;
+        int edge = below ? tabTop : tabBottom - 1;
         if (pills(t)) {
-            fill(g, x0 + t.panelRadius, msgTop - 1, x1 - t.panelRadius, msgTop, t.separator);
+            fill(g, x0 + t.panelRadius, edge, x1 - t.panelRadius, edge + 1, t.separator);
         } else {
-            fill(g, x0, top, x1, msgTop, bg(t.tabBar));
-            fill(g, x0, msgTop - 1, x1, msgTop, bg(t.border));
+            fill(g, x0, tabTop, x1, tabBottom, bg(t.tabBar));
+            fill(g, x0, edge, x1, edge + 1, bg(t.border));
         }
 
         List<Tab> tabs = Tabs.visible();
         Tab active = Tabs.active();
         int left = x0 + (pills(t) ? 4 : 0);
-        int right = focused ? x1 - GRIP_W * 2 - (pills(t) ? 3 : 0) : x1 - (pills(t) ? 4 : 0);
+        int right = focused && !below ? x1 - GRIP_W * 2 - (pills(t) ? 3 : 0) : x1 - (pills(t) ? 4 : 0);
 
         int total = 0;
         int[] widths = new int[tabs.size()];
@@ -454,9 +464,9 @@ public class ChatBox {
             } else {
                 drawUnderlineTab(g, t, font, tab, x, w);
             }
-            hits.add(new Hit(x, top, x + w, msgTop, false, () -> switchTab(tab)));
+            hits.add(new Hit(x, tabTop, x + w, tabBottom, false, () -> switchTab(tab)));
             if (tab.kind == Tab.Kind.DM) {
-                hits.add(new Hit(x, top, x + w, msgTop, true, () -> Tabs.closeDm(tab)));
+                hits.add(new Hit(x, tabTop, x + w, tabBottom, true, () -> Tabs.closeDm(tab)));
             }
             x += w;
         }
@@ -465,20 +475,22 @@ public class ChatBox {
     private static void drawUnderlineTab(GuiGraphicsExtractor g, Theme t, Font font, Tab tab, int x, int w) {
         boolean isActive = tab == Tabs.active();
         if (isActive) {
-            fill(g, x, top, x + w, msgTop - 1, t.tabActiveBg);
-            fill(g, x, msgTop - 2, x + w, msgTop, t.accent);
+            boolean below = t.layout == Theme.Layout.BOTTOM_TABS;
+            int lineY = below ? tabTop : tabBottom - 2;
+            fill(g, x, tabTop, x + w, below ? tabBottom : tabBottom - 1, t.tabActiveBg);
+            fill(g, x, lineY, x + w, lineY + 2, t.accent);
         }
         int color = isActive || tab.unread > 0 ? t.tabTextActive : t.tabLabelColor(tab);
-        text(g, font, tab.label, x + 5, top + 3, color);
+        text(g, font, tab.label, x + 5, tabTop + 3, color);
         if (tab.unread > 0 && !isActive) {
-            drawBadge(g, t, font, x + 5 + Draw.width(font, tab.label) + 3, top + 2, tab.unread, t.badge);
+            drawBadge(g, t, font, x + 5 + Draw.width(font, tab.label) + 3, tabTop + 2, tab.unread, t.badge);
         }
     }
 
     private static void drawPillTab(GuiGraphicsExtractor g, Theme t, Font font, Tab tab, int x, int w) {
         boolean isActive = tab == Tabs.active();
-        int y0 = top + 3;
-        int y1 = msgTop - 3;
+        int y0 = tabTop + 3;
+        int y1 = tabBottom - 3;
         int own = t.tabLabelColor(tab);
         boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y0 && mouseY < y1;
         rrect(g, x, y0, x + w, y1, 999, isActive ? t.accent : hover ? 0x24FFFFFF : bg(t.tabPill));
@@ -499,15 +511,15 @@ public class ChatBox {
         }
         String label = "+" + hidden;
         if (pills(t)) {
-            rrect(g, x, top + 3, x + w - 3, msgTop - 3, 999, bg(t.tabPill));
+            rrect(g, x, tabTop + 3, x + w - 3, tabBottom - 3, 999, bg(t.tabPill));
         } else {
-            fill(g, x, top, x + 1, msgTop - 1, bg(t.border));
+            fill(g, x, tabTop, x + 1, tabBottom - 1, bg(t.border));
         }
-        int textY = pills(t) ? top + 3 + (msgTop - top - 6 - 8) / 2 : top + 3;
+        int textY = pills(t) ? tabTop + 3 + (tabBottom - tabTop - 6 - 8) / 2 : tabTop + 3;
         text(g, font, label, x + 5, textY, unread > 0 ? t.badge : t.tabText);
         text(g, font, ">", x + 6 + Draw.width(font, label) + 1, textY, t.tabText);
         int next = end >= tabs.size() ? 0 : end;
-        hits.add(new Hit(x, top, x + w, msgTop, false, () -> {
+        hits.add(new Hit(x, tabTop, x + w, tabBottom, false, () -> {
             tabScroll = next;
             switchTab(Tabs.visible().get(Math.min(next, Tabs.visible().size() - 1)));
         }));
@@ -612,7 +624,7 @@ public class ChatBox {
 
     private static void drawGrips(GuiGraphicsExtractor g, Theme t) {
         int gy;
-        if (t.layout == Theme.Layout.SIDE_RAIL) {
+        if (t.layout != Theme.Layout.TOP_TABS) {
             gy = msgTop + 2;
             rrect(g, x1 - GRIP_W * 2 - 2, msgTop + 1, x1 - 1, msgTop + 12, 2, bg(t.tabBar));
         } else {
@@ -805,11 +817,11 @@ public class ChatBox {
         int header = headerH(t);
         if (dragMode == 1) {
             cfg.boxX = Math.max(0, Math.min(screenW - dragWidth, dragX + dx));
-            cfg.boxBottom = Math.max(INPUT_H + inputGap(t), Math.min(screenH - header - 34, dragBottom - dy));
+            cfg.boxBottom = Math.max(INPUT_H + inputGap(t), Math.min(screenH - header - footerH(t) - 34, dragBottom - dy));
         } else {
             cfg.boxWidth = Math.max(160, Math.min(screenW - dragX, dragWidth + dx));
             float lineH = LINE_H * textScale;
-            int maxLines = Math.max(3, (int) ((screenH - dragBottom - header - 8) / lineH));
+            int maxLines = Math.max(3, (int) ((screenH - dragBottom - header - footerH(t) - 8) / lineH));
             cfg.boxLines = Math.max(3, Math.min(maxLines, dragLines - Math.round(dy / lineH)));
         }
     }
